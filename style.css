@@ -82,7 +82,7 @@ h1,h2,h3,.logo,.stats b{font-family:Sora,sans-serif}
 .modal.open{opacity:1;visibility:visible}
 .sheet{position:relative;width:min(1000px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:1.6rem;transform:translateY(30px) scale(.97);transition:.35s}
 .modal.open .sheet{transform:none}
-.x{position:sticky;float:right;top:0;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.x{position:sticky;display:block;margin:0 0 -38px auto;top:0;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .top{display:grid;grid-template-columns:220px 1fr;gap:1.5rem}
 .top .poster{border-radius:14px;aspect-ratio:2/3}
 .top h2{font-size:clamp(1.3rem,3.5vw,2rem);line-height:1.2;padding-right:2.5rem}.top .en{color:var(--dim);margin-bottom:.8rem}
@@ -116,3 +116,15 @@ h1,h2,h3,.logo,.stats b{font-family:Sora,sans-serif}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .poster.fail{display:grid;place-items:center;font:800 2.2rem Sora;color:var(--dim);background:linear-gradient(135deg,var(--panel2),#262b40)}
 .err{margin-top:1rem}.err .btn{margin-top:.8rem}
+
+.letters{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 1rem}
+.lt{min-width:40px;height:38px;padding:0 .7rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:700 .85rem Sora;cursor:pointer;transition:.25s}
+.lt small{font:500 .62rem Inter;margin-left:.3rem;opacity:.7}
+.lt:hover{border-color:var(--a);color:var(--ink)}.lt.on{background:linear-gradient(120deg,var(--a),var(--b));color:#16171d;border:0}
+.gh{grid-column:1/-1;display:flex;align-items:baseline;gap:.8rem;margin:1.2rem 0 .2rem;padding-bottom:.5rem;border-bottom:1px solid var(--line)}
+.gh b{font:800 2.4rem Sora;background:linear-gradient(120deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gh span{color:var(--dim);font-size:.82rem}
+.eplist{max-height:300px;overflow:auto;margin-top:.8rem;border:1px solid var(--line);border-radius:12px}
+.eplist div{display:flex;gap:.8rem;align-items:center;padding:.5rem .9rem;border-bottom:1px solid var(--line);font-size:.85rem}
+.eplist div:last-child{border:0}.eplist b{flex:none;width:2.2rem;color:var(--a);font-family:Sora}
+.eplist span{flex:1}.eplist em{font-style:normal;flex:none;color:var(--b);font-weight:600}
