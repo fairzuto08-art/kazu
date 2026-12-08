@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thoriq A. A. (Kazu) — Anime Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="nav" id="nav">
+  <a href="#home" class="logo">Kazu<b>.</b></a>
+  <nav class="links" id="links">
+    <a href="#home">Beranda</a><a href="#profil">Profil</a><a href="#favorit">Favorit</a><a href="#hobi">Hobi</a><a href="#library">Daftar Anime</a><a href="#kontak">Kontak</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="Menu"><i></i><i></i><i></i></button>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="board" aria-hidden="true"></div>
+  <div class="hero-text">
+    <p class="eyebrow">Halo, saya</p>
+    <h1>Thoriq <span class="grad">A. A.</span></h1>
+    <p class="alias">biasa dipanggil <b>Kazu</b></p>
+    <p class="typed"><span id="typed"></span><i class="caret"></i></p>
+    <div class="stats">
+      <div><b id="sTotal">263</b><span>Anime ditonton</span></div>
+      <div><b id="sFav">14</b><span>Anime favorit</span></div>
+      <div><b>♟</b><span>Chess.com</span></div>
+    </div>
+    <div class="cta"><a class="btn primary" href="#library">Lihat Daftar Anime</a><a class="btn" href="#favorit">Anime Favorit</a></div>
+  </div>
+  <div class="stack" id="stack" aria-hidden="true"><div class="pc p1"></div><div class="pc p2"></div><div class="pc p3"></div></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div id="marquee"></div></div>
+
+<section class="sec" id="profil">
+  <div class="head rv"><span>Tentang</span><h2>Profil</h2></div>
+  <div class="profile rv">
+    <div class="avatar">T</div>
+    <div>
+      <h3>Thoriq A. A.</h3><p class="dim">alias Kazu · lahir 21 Januari</p>
+      <p>Penggemar anime dan manga yang suka menyusun daftar tontonan, bermain catur, dan membuat website sendiri.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="favorit">
+  <div class="head rv"><span>Pilihan hati</span><h2>Anime Favorit</h2><p class="dim">Klik kartu untuk melihat detail lengkap.</p></div>
+  <div class="fav-grid" id="favGrid"></div>
+</section>
+
+<section class="sec" id="hobi">
+  <div class="head rv"><span>Kegiatan</span><h2>Hobi</h2></div>
+  <div class="hobby-grid">
+    <article class="hobby rv"><em>♟</em><h3>Catur</h3><p>Bermain catur online di Chess.com, mengasah strategi satu langkah demi satu langkah.</p></article>
+    <article class="hobby rv"><em>🎮</em><h3>Blue Archive</h3><p>Bermain Blue Archive dan mengumpulkan murid-murid favorit.</p></article>
+    <article class="hobby rv"><em>📺</em><h3>Menonton Anime</h3><p>Sudah menonton ratusan judul, dari komedi sampai thriller.</p></article>
+    <article class="hobby rv"><em>📖</em><h3>Membaca Manga</h3><p>Mengikuti cerita yang kadang lebih jauh dari versi animenya.</p></article>
+  </div>
+</section>
+
+<section class="sec" id="library">
+  <div class="head rv"><span>Koleksi</span><h2>Daftar Anime Ditonton</h2>
+    <p class="dim">Klik anime mana pun untuk melihat sinopsis, season, rating, episode, dan karakter.</p></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Cari judul…" aria-label="Cari anime" />
+    <select id="genre" aria-label="Genre"><option value="">Semua genre</option></select>
+    <select id="sort" aria-label="Urutkan"><option value="az">Urut A–Z</option><option value="score">Skor tertinggi</option><option value="year">Tahun terbaru</option></select>
+    <button class="btn" id="loadAll">Muat data semua</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="grid" id="grid"></div>
+  <button class="btn more" id="more">Muat lebih banyak</button>
+</section>
+
+<section class="sec" id="kontak">
+  <div class="head rv"><span>Terhubung</span><h2>Hubungi Saya</h2></div>
+  <div class="contact-grid">
+    <div class="contact rv"><em>📷</em><small>Instagram</small><b>@kazu.space</b></div>
+    <div class="contact rv"><em>💬</em><small>Discord</small><b>kazu#0001</b></div>
+    <div class="contact rv"><em>🐙</em><small>GitHub</small><b>github/kazu</b></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><b>Kazu.</b><p>© <span id="yr"></span> Thoriq A. A. · Data anime dari AniList &amp; MyAnimeList</p></footer>
+
+<div class="modal" id="modal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true"><button class="x" id="close" aria-label="Tutup">✕</button><div id="mbody"></div></div></div>
+
+<script src="anime-data.js"></script>
+<script src="anime-fetch.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
