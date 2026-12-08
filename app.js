@@ -20,16 +20,24 @@ const fmt = n => n ? (+n).toFixed(1) : null;
 let saveT; const saveCache = () => { clearTimeout(saveT); saveT = setTimeout(() => { const o = {}; for (const t in DB) if (!DB[t].full) o[t] = DB[t]; ls.set('kzL3', o); }, 700); };
 async function loadLight(titles, hi) {
   const todo = [...new Set(titles)].filter(t => !DB[t] && !miss.has(t) && !busyT.has(t));
-  for (let i = 0; i < todo.length; i += 15) {
-    const chunk = todo.slice(i, i + 15); chunk.forEach(t => busyT.add(t));
+  for (let i = 0; i < todo.length; i += 8) {
+    const chunk = todo.slice(i, i + 8).filter(t => !DB[t] && !busyT.has(t)); if (!chunk.length) continue;; chunk.forEach(t => busyT.add(t));
     try {
       const r = await AnimeFetch.fetchLight(chunk, { hi }); netFail = false;
-      chunk.forEach((t, j) => r[j] ? DB[t] = r[j] : miss.add(t));
+      /* null = tidak ditemukan, undefined = belum sempat dicoba */
+      chunk.forEach((t, j) => { if (r[j]) DB[t] = r[j]; else if (r[j] === null) miss.add(t); else netFail = true; });
       saveCache(); chunk.forEach(refresh);
-    } catch (e) { netFail = true; }
+    } catch (e) { netFail = true; chunk.forEach(refresh); }
     finally { chunk.forEach(t => busyT.delete(t)); }
+    if (netFail) retryLater();
     updNote();
   }
+}
+
+/* Coba lagi otomatis setelah limit server selesai */
+let retryT; function retryLater() {
+  if (retryT) return;
+  retryT = setTimeout(() => { retryT = null; netFail = false; loadLight(FAVS, true); render(); bg(); }, 65000);
 }
 
 /* ===== UI umum ===== */
@@ -94,15 +102,18 @@ function filtered() {
 }
 function fillCard(el) {
   const t = el.dataset.t, d = mainOf(t), p = $('.poster', el);
-  if (!d) { if (miss.has(t)) { p.classList.remove('sk'); p.classList.add('fail'); p.textContent = t[0]; } return; }
+  if (!d) { if (miss.has(t) || netFail) { p.classList.remove('sk'); p.classList.add('fail'); p.textContent = t[0]; } return; }
   p.classList.remove('sk', 'fail'); p.textContent = ''; p.style.backgroundImage = `url(${d.img})`;
   if (sc(d) && !$('.sc', p)) p.insertAdjacentHTML('beforeend', `<span class="sc">★ ${fmt(sc(d))}</span>`);
 }
-const refresh = t => $$('.card', grid).forEach(c => { if (c.dataset.t === t) fillCard(c); });
+const refresh = t => {
+  $$('.card', grid).forEach(c => { if (c.dataset.t === t) fillCard(c); });
+  const f = FAVS.indexOf(t); if (f >= 0) fillFav(f);
+};
 const cardHTML = (t, i) => `<article class="card" data-t="${esc(t)}" style="animation-delay:${(i % 24) * 15}ms"><div class="poster sk"></div><h4>${esc(t)}</h4></article>`;
 const head = l => `<div class="gh"><b>${l}</b><span>${byLetter[l].length} anime</span></div>`;
 function updNote() {
-  $('#note').textContent = `${isFlat() ? 'Hasil pencarian/filter' : letter === 'ALL' ? 'Semua huruf' : 'Huruf ' + letter} · data dimuat ${loadedN()}/${LIST.length}` + (netFail ? ' · koneksi bermasalah, klik “Muat ulang data”' : '');
+  $('#note').textContent = `${isFlat() ? 'Hasil pencarian/filter' : letter === 'ALL' ? 'Semua huruf' : 'Huruf ' + letter} · data dimuat ${loadedN()}/${LIST.length}` + (netFail ? ' · server data sedang membatasi, dicoba lagi otomatis' : '');
 }
 let rT; const lazyRender = () => { if (isFlat() && (genre || sort !== 'az')) { clearTimeout(rT); rT = setTimeout(render, 500); } };
 function render() {
@@ -131,7 +142,7 @@ $('#loadAll').onclick = () => { miss.clear(); netFail = false; bg(); render(); }
 grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openAnime(c.dataset.t); });
 const _lt = loadLight; // pantau agar filter genre/urutan ikut diperbarui saat data masuk
 loadLight = async function (t, h) { const n = loadedN(); await _lt(t, h); if (loadedN() !== n) lazyRender(); };
-async function bg() { const order = [...(byLetter[letter] || []), ...LIST]; for (let i = 0; i < order.length; i += 15) await loadLight(order.slice(i, i + 15)); }
+async function bg() { const order = [...(byLetter[letter] || []), ...LIST]; for (let i = 0; i < order.length; i += 8) { if (netFail) return; await loadLight(order.slice(i, i + 8)); } }
 
 /* ===== Detail ===== */
 const modal = $('#modal'), mbody = $('#mbody'); let st = null;
@@ -143,7 +154,7 @@ async function openAnime(title) {
   modal.classList.add('open'); document.body.style.overflow = 'hidden'; st = { title, e: DB[title] || null, cur: 0 };
   if (st.e) { st.cur = Math.max(0, st.e.seasons.findIndex(s => s.id === st.e.main)); show(); }
   else mbody.innerHTML = `<div class="top"><div class="poster sk"></div><div><h2>${esc(title)}</h2><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line"></div></div></div>`;
-  if (st.e && st.e.full) return;
+  if (st.e && st.e.full && !st.e.partial) return;
   try {
     const full = await AnimeFetch.fetchEntry(title, { hi: true });
     if (!st || st.title !== title) return;
@@ -191,7 +202,9 @@ function show() {
 
 /* ===== Mulai ===== */
 fetch('anime-db.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(pre => {
-  DB = { ...ls.get('kzL3', {}), ...(pre || {}) }; render();
+  DB = { ...ls.get('kzL3', {}), ...(pre || {}) };
   FAVS.forEach((t, i) => fillFav(i));
-  loadLight(FAVS, true).then(() => { FAVS.forEach((t, i) => fillFav(i)); bg(); });
+  const favs = loadLight(FAVS, true); // favorit dimuat paling dulu
+  render();
+  favs.then(bg);
 });
