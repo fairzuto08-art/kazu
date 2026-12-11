@@ -1,0 +1,25 @@
+name: Build anime data
+on:
+  workflow_dispatch:
+  push:
+    paths: ['anime-data.js', 'anime-fetch.js', 'build-data.js']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node build-data.js
+        env:
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+      - name: Commit data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data posters
+          git commit -m "Update anime data" || echo "no changes"
+          git push
